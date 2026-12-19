@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalendar Narodne skupštine u Outlooku</title>
+<meta name="description" content="Pretplatite se na kalendar Narodne skupštine Republike Srbije u Outlooku ili Google kalendaru – po karticama: zasedanja, odbori, predsednik, ostalo.">
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e2e5eb; --bg:#f6f7f9; --accent:#9b1c2e; --accent2:#0f6cbd; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  header { background:var(--accent); color:#fff; padding:36px 20px 28px; }
+  header .wrap, main { max-width:760px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:1.7rem; font-weight:600; }
+  header p { margin:0; opacity:.9; }
+  main { padding:24px 20px 60px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  .row h2 { margin:0; font-size:1.1rem; }
+  .row p { margin:2px 0 0; color:var(--muted); font-size:.92rem; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; }
+  a.btn, button.btn { font:inherit; font-size:.9rem; text-decoration:none; border-radius:6px; padding:7px 12px; cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  a.btn.primary { background:var(--accent2); border-color:var(--accent2); color:#fff; }
+  a.btn:hover, button.btn:hover { filter:brightness(.95); }
+  .count { font-size:.8rem; color:var(--muted); }
+  details { margin-top:22px; }
+  summary { cursor:pointer; font-weight:600; }
+  ol { padding-left:20px; }
+  p, li { text-align: justify; }
+  .row p { text-align:left; }
+  footer { color:var(--muted); font-size:.85rem; margin-top:30px; text-align:justify; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 14px; border-radius:6px; opacity:0; transition:opacity .2s; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Kalendar Narodne skupštine u vašem Outlooku</h1>
+  <p>Izaberite kartice koje želite da pratite. Svaka se pojavljuje kao poseban kalendar koji možete uključiti ili isključiti.</p>
+</div></header>
+<main>
+  <div id="list"></div>
+
+  <details>
+    <summary>Kako ručno dodati kalendar (Outlook za Windows, Mac, telefon)</summary>
+    <ol>
+      <li>Kliknite „Kopiraj link“ pored kartice koju želite.</li>
+      <li><b>Outlook na vebu / novi Outlook:</b> Kalendar → Dodaj kalendar → Pretplati se sa veba → nalepite link → Uvezi.</li>
+      <li><b>Klasični Outlook za Windows:</b> Kalendar → Dodaj kalendar → Sa interneta… → nalepite link → OK.</li>
+      <li><b>Outlook na telefonu:</b> kalendar dodat na vebu pojavljuje se automatski posle sinhronizacije.</li>
+      <li><b>iPhone / Mac:</b> kliknite „Apple / ostalo“ i potvrdite pretplatu.</li>
+    </ol>
+    <p>Outlook sam određuje koliko često osvežava pretplaćene kalendare (obično na nekoliko sati), pa nove najave mogu stići sa zakašnjenjem. Podaci se sa sajta Skupštine preuzimaju jednom dnevno, rano ujutru.</p>
+  </details>
+
+  <footer>
+    <p>Izvor podataka: <a href="https://www.parlament.gov.rs/aktivnosti/kalendar.998.html">Kalendar Narodne skupštine Republike Srbije</a>. Ovo je nezvaničan, nezavisan servis i nije povezan sa Narodnom skupštinom. Kraj događaja nije naveden u najavama, pa je svaki događaj u kalendaru prikazan u trajanju od sat vremena; najave bez tačnog vremena prikazane su kao celodnevne.</p>
+    <p id="status"></p>
+  </footer>
+</main>
+<div class="toast" id="toast">Link je kopiran</div>
+
+<script>
+const TABS = [
+  { id:"sve",        title:"Svi događaji", desc:"Sve najave iz skupštinskog kalendara" },
+  { id:"zasedanja",  title:"Zasedanja",    desc:"Sednice Narodne skupštine" },
+  { id:"odbori",     title:"Odbori",       desc:"Sednice i aktivnosti odbora" },
+  { id:"predsednik", title:"Predsednik",   desc:"Aktivnosti predsednika Narodne skupštine" },
+  { id:"ostalo",     title:"Ostalo",       desc:"Posete, konferencije, poslaničke grupe prijateljstva…" },
+];
+const base = new URL(".", location.href).href;
+const list = document.getElementById("list");
+let counts = {};
+
+function render() {
+  list.innerHTML = "";
+  for (const t of TABS) {
+    const https = base + "skupstina-" + t.id + ".ics";
+    const webcal = https.replace(/^https?:/, "webcal:");
+    const name = encodeURIComponent("Skupština – " + t.title);
+    const enc = encodeURIComponent(https);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="row">
+        <div><h2>${t.title}</h2><p>${t.desc}${counts[t.id] != null ? ` <span class="count">· ${counts[t.id]} najava u kalendaru</span>` : ""}</p></div>
+        <div class="btns">
+          <a class="btn primary" target="_blank" rel="noopener" href="https://outlook.office.com/calendar/0/addfromweb?url=${enc}&name=${name}">Outlook (posao/škola)</a>
+          <a class="btn primary" target="_blank" rel="noopener" href="https://outlook.live.com/calendar/0/addfromweb?url=${enc}&name=${name}">Outlook.com (lični)</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}">Google</a>
+          <a class="btn" href="${webcal}">Apple / ostalo</a>
+          <button class="btn" data-copy="${https}">Kopiraj link</button>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  }
+  list.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch { prompt("Kopirajte link:", b.dataset.copy); return; }
+    const t = document.getElementById("toast"); t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1500);
+  }));
+}
+render();
+fetch("status.json").then(r => r.ok ? r.json() : null).then(s => {
+  if (!s) return;
+  counts = s.dogadjaja || {};
+  render();
+  const d = new Date(s.azurirano);
+  document.getElementById("status").textContent = "Poslednje preuzimanje podataka: " + d.toLocaleString("sr-Latn-RS", { dateStyle:"long", timeStyle:"short" });
+}).catch(() => {});
+</script>
+</body>
+</html>
