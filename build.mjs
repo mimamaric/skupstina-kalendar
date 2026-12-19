@@ -235,6 +235,7 @@ async function main() {
     summary[tab.id] = all[i + 1].length;
   }
   await copyFile("index.html", "public/index.html");
+  await copyFile("og-image.png", "public/og-image.png").catch(() => console.warn("Nema og-image.png – link na mrežama biće bez slike."));
   await writeFile("public/status.json", JSON.stringify({ azurirano: new Date().toISOString(), dogadjaja: summary }, null, 2));
   console.log("Gotovo:", summary);
 }
