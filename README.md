@@ -55,7 +55,7 @@ Klikni karticu Actions u gornjem meniju repozitorijuma, u redu sa Code, Issues, 
 Levo izaberi Ažuriranje skupštinskog kalendara, pa desno klikni Run workflow i u prozorčiću opet zeleno Run workflow.
 Posle 1–2 minuta pojavi se zelena kvačica ✅. U spisku može već postojati jedno pokretanje, jer se workflow sam pokrene kad sačuvaš fajl.
 Ako se pojavi crveni ✖, klikni na to pokretanje, pa na build-and-deploy, i pročitaj poruku o grešci.
-Klikni na uspešno pokretanje. Ispod build-and-deploy je link stranice, oblika https://TVOJE-IME.github.io/skupstina-kalendar/.
+Klikni na uspešno pokretanje. Ispod build-and-deploy je link stranice, https://mimamaric.github.io/skupstina-kalendar.
 Otvori tu stranicu i klikni Outlook (posao/škola) ili Outlook.com (lični) pored kartica koje želiš. Link stranice možeš da podeliš na Twitteru/X ili LinkedInu.
 
 Od tada se kalendar sam osvežava svakog dana oko 5:43 (zimi), odnosno 6:43 (leti) po beogradskom vremenu.
